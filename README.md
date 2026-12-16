@@ -2,6 +2,8 @@
 
 golang 多线程下载直播流m3u8格式的视屏，跨平台。 你只需指定必要的 flag (`u`、`o`、`n`、`ht`) 来运行, 工具就会自动帮你解析 M3U8 文件，并将 TS 片段下载下来合并成一个文件。
 
+`>>>安卓版:`
+[传送门](https://github.com/llychao/m3u8-tool)
 
 ## 功能介绍
 
@@ -34,7 +36,7 @@ golang 多线程下载直播流m3u8格式的视屏，跨平台。 你只需指�
 
 ## 下载
 
-已经编译好的平台有： [点击下载](https://github.com/llychao/m3u8-downloader/releases)
+已经编译好的平台有： [点击下载](https://github.com/llychao/m3u8-downloader/releases) 
 
 - m3u8-darwin-amd64
 - m3u8-darwin-arm64
