@@ -1,99 +1,95 @@
 # m3u8-downloader
 
-golang 多线程下载直播流m3u8格式的视屏，跨平台。 你只需指定必要的 flag (`u`、`o`、`n`、`ht`) 来运行, 工具就会自动帮你解析 M3U8 文件，并将 TS 片段下载下来合并成一个文件。
+用一条命令下载 HLS 视频。自动选择清晰度，并发下载 TS 分片，按播放顺序写入文件。中途断开后，重新运行原命令即可从上次保存的进度继续。
 
-`>>>安卓版传送门:`
-[llychao/m3u8-tool](https://github.com/llychao/m3u8-tool)
+[下载发行版](https://github.com/llychao/m3u8-downloader/releases) · [查看源码](https://github.com/llychao/m3u8-downloader) · [安卓版](https://github.com/llychao/m3u8-tool) · [MIT 许可](https://github.com/llychao/m3u8-downloader/blob/master/LICENSE)
 
-## 功能介绍
+[![终端下载实测：50% 时预计 572.54 MiB，完成后实际为 583.16 MiB](assets/download.png)](assets/download.png)
 
-1. 下载和解析 M3U8
-2. 下载 TS 失败重试 （加密的同步解密)
-3. 合并 TS 片段
+**1,769 个分片 · 583.16 MiB · 81.38 秒**
 
-> 可以下载岛国小电影  
-> 可以下载岛国小电影  
-> 可以下载岛国小电影    
-> 重要的事情说三遍......
+上图来自一次 360p、8 并发下载的真实日志。进度按已写入的分片数计算。各片大小不同，预计总大小会随下载进度变化。
 
-## 效果展示
-![demo](./demo.gif)
+## 快速开始
 
-## 参数说明：
-
-```
-- u  m3u8下载地址(http(s)://url/xx/xx/index.m3u8)
-- o  movieName:自定义文件名(默认为movie)不带后缀 (default "movie")
-- n  num:下载线程数(默认24)
-- ht hostType:设置getHost的方式(v1: http(s):// + url.Host + filepath.Dir(url.Path); v2: `http(s)://+ u.Host` (default "v1")
-- c  cookie:自定义请求cookie (例如：key1=v1; key2=v2)
-- r  autoClear:是否自动清除ts文件 (default true)
-- s  InsecureSkipVerify:是否允许不安全的请求(默认0)
-- sp savePath:文件保存的绝对路径(默认为当前路径,建议默认值)(例如：unix:/Users/xxxx ; windows:C:\Documents)
-```
-
-默认情况只需要传`u`参数,其他参数保持默认即可。 部分链接可能限制请求频率，可根据实际情况调整 `n` 参数的值。
-
-## 下载
-
-已经编译好的平台有： [点击下载](https://github.com/llychao/m3u8-downloader/releases) 
-
-- m3u8-darwin-amd64
-- m3u8-darwin-arm64
-- m3u8-linux-386
-- m3u8-linux-amd64
-- m3u8-linux-arm64
-- m3u8-windows-386.exe
-- m3u8-windows-amd64.exe
-- m3u8-windows-arm64.exe
-
-## 用法
-
-### 源码方式
+只需提供一个可访问的 M3U8 地址。将下面的示例地址换成你有权下载的播放列表。
 
 ```bash
-自己编译：go build -o m3u8-downloader
-简洁使用：./m3u8-downloader  -u=http://example.com/index.m3u8
-完整使用：./m3u8-downloader  -u=http://example.com/index.m3u8 -o=example -n=16 -ht=v1 -c="key1=v1; key2=v2"
+./m3u8-downloader -u "https://example.org/video/index.m3u8"
 ```
 
-### 二进制方式:
+默认输出到当前目录的 `movie.mp4`。**文件内容是 MPEG-TS**，扩展名沿用旧版约定。需要标准 MP4 时，见下方的转封装命令。
 
-Linux 和 MacOS 和 Windows PowerShell
+### 安装与编译
 
-```
-简洁使用：
-./m3u8-linux-amd64 -u=http://example.com/index.m3u8
-./m3u8-darwin-amd64 -u=http://example.com/index.m3u8 
-.\m3u8-windows-amd64.exe -u=http://example.com/index.m3u8
+- **下载使用**　从 [Releases](https://github.com/llychao/m3u8-downloader/releases) 选择对应系统和架构的文件。示例假设已将程序改名为 `m3u8-downloader`。Linux 和 macOS 首次运行前可执行 `chmod +x ./m3u8-downloader`。
+- **Windows**　将程序改名为 `m3u8-downloader.exe`，在 PowerShell 中使用 `.\m3u8-downloader.exe`。
+- **源码编译**　使用 Go 1.16 或更高版本。在源码目录运行以下命令，只需要一个 Go 文件和标准库。
 
-完整使用：
-./m3u8-linux-amd64 -u=http://example.com/index.m3u8 -o=example -n=16 -ht=v1 -c="key1=v1; key2=v2"
-./m3u8-darwin-amd64 -u=http://example.com/index.m3u8 -o=example -n=16 -ht=v1 -c="key1=v1; key2=v2"
-.\m3u8-windows-amd64.exe -u=http://example.com/index.m3u8 -o=example -n=16 -ht=v1 -c="key1=v1; key2=v2"
-```
-
-## 问题说明
-
-1.在Linux或者mac平台，如果显示无运行权限，请用chmod 命令进行添加权限
 ```bash
- # Linux amd64平台
- chmod 0755 m3u8-linux-amd64
- # Mac darwin amd64平台
- chmod 0755 m3u8-darwin-amd64
- ```
-2.下载失败的情况,请设置 -ht="v1" 或者 -ht="v2" （默认为 v1）
-```golang
-func get_host(Url string, ht string) string {
-    u, err := url.Parse(Url)
-    var host string
-    checkErr(err)
-    switch ht {
-    case "v1":
-        host = u.Scheme + "://" + u.Host + path.Dir(u.Path)
-    case "v2":
-        host = u.Scheme + "://" + u.Host
-    }
-    return host
-}
+go build -o m3u8-downloader m3u8-downloader.go
 ```
+
+本文对应新版源码。发行版的功能可能不同，运行 `./m3u8-downloader -h` 查看当前版本支持的参数。
+
+## 常用示例
+
+### 选择清晰度和输出目录
+
+主播放列表默认选分辨率最高的版本。下面的命令选择 720p，使用 8 个并发任务，写入 `videos/trip.mp4`。
+
+```bash
+./m3u8-downloader -u "https://example.org/master.m3u8" \
+  -height 720 -n 8 -sp videos -o trip
+```
+
+### 指定来源页并保留分片
+
+如果服务要求提供来源页，把实际播放页地址传给 `-referer`。使用 `-r=false` 后，除合并文件外，还会保留 `lesson/00001.ts` 等分片。
+
+```bash
+./m3u8-downloader -u "https://cdn.example.org/lesson/index.m3u8" \
+  -referer "https://example.org/lesson" -o lesson -r=false
+```
+
+### 转为标准 MP4
+
+如果播放器无法识别文件，且音视频编码兼容 MP4，可使用 [FFmpeg](https://ffmpeg.org/) 重新封装。以下命令保留原文件，不重新编码。
+
+```bash
+ffmpeg -i movie.mp4 -c copy -movflags +faststart movie-remux.mp4
+```
+
+## 参数速查
+
+| 参数 | 默认值 | 用途 |
+| --- | --- | --- |
+| `-u` | 必填 | HTTP 或 HTTPS 播放列表地址 |
+| `-height` | `0` | 主列表自动选最高分辨率，也可指定高度，如 `720` |
+| `-n` | `24` | 并发下载数。遇到限流时可调低 |
+| `-o` | `movie` | 输出文件名，不含目录和扩展名 |
+| `-sp` | 当前目录 | 输出目录 |
+| `-r` | `true` | 默认仅保存合并文件。用 `-r=false` 额外保留分片 |
+| `-referer` | 播放列表站点 | HTTP 来源页地址 |
+| `-ua` | 内置值 | 自定义 User-Agent |
+| `-c` | 空 | 仅向同源地址发送的 Cookie，请勿公开 |
+| `-ht` | `v1` | 相对路径以列表目录为基准，`v2` 则以站点根目录为基准 |
+| `-s` | `0` | 非零时跳过 TLS 证书验证，有安全风险 |
+
+## 常见问题
+
+### 怎样断点续传？
+
+保留同目录下的 `.part` 和 `.resume` 文件，使用相同参数重新运行。每写入 64 个分片会保存一次进度。强制中断后，最近一批可能需要重新下载。播放列表内容或解析地址改变时会重新开始。
+
+### 收到 HTTP 403 怎么办？
+
+先看报错发生在播放列表、密钥还是分片请求。确认链接未过期且账号有访问权限。如果服务要求来源页，检查 `-referer`。分享日志前请删除 Cookie 和链接中的签名参数。
+
+### 分片以 .jpeg 结尾也能下载吗？
+
+文件扩展名不能确定实际格式。只要响应内容是有效的 TS 分片，就可以按顺序合并。普通 JPEG 图片无法作为视频分片播放。
+
+### 支持哪些播放列表？
+
+支持由独立 TS 分片组成的媒体列表、多清晰度主列表，以及 AES-128 CBC 加密分片。程序只读取当前列表，不会持续录制直播。暂不支持独立音轨合并、fMP4 初始化段和字节范围分片。
